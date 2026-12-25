@@ -1,0 +1,8 @@
+{
+  "installCommand": "cd opareex-wa-ai-agent && npm install",
+  "buildCommand": "cd opareex-wa-ai-agent && npm run build",
+  "outputDirectory": "opareex-wa-ai-agent/dist",
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
