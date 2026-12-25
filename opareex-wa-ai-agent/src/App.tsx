@@ -31,6 +31,7 @@ import {
   saveSnapshot,
 } from './data/repository';
 import { useRevealOnScroll, useScrollProgress } from './hooks/useSmoothMotion';
+import { useDeviceMode } from './hooks/useDeviceMode';
 import { Sidebar } from './components/Sidebar';
 import { CustomCursor } from './components/CustomCursor';
 import { LuxuryBackground } from './components/LuxuryBackground';
@@ -125,6 +126,7 @@ export function App() {
   const [ledger, setLedger] = useState<LedgerEntry[]>(() => loadJSON(LEDGER_KEY, SEED_LEDGER));
   const progressRef = useRef<HTMLDivElement>(null);
 
+  useDeviceMode();
   useScrollProgress(progressRef, activeTab);
   useRevealOnScroll(activeTab);
 
