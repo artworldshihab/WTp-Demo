@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Banknote, CalendarCheck, RefreshCcw, Star } from 'lucide-react';
 import type { Booking, Conversation, OrderItem, QueuedMessage } from '../types';
 import { formatBDT } from '../data/seed';
+import { BklitAnalyticsCharts } from './BklitAnalyticsCharts';
 import { useLanguage } from '../data/i18n';
 
 interface ReportsViewProps {
@@ -97,7 +98,9 @@ export function ReportsView({
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        {/* Booking Status Distribution */}
+        <BklitAnalyticsCharts confirmRate={Math.round((bookings.filter((b) => b.status === 'Confirmed' || b.status === 'Done').length / Math.max(1, bookings.length)) * 100)} />
+
+      {/* Booking Status Distribution */}
         <div className="glass-card rounded-2xl p-5">
           <h2 className="text-base font-bold text-[#F7F7F1]">Bookings by Status</h2>
           <div className="mt-5 space-y-3.5">

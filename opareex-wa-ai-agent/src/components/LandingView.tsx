@@ -26,6 +26,9 @@ import type { ViewTab } from '../types';
 import { FAQ_ITEMS } from '../data/seed';
 import { useLanguage } from '../data/i18n';
 import { BrandLogo } from './BrandLogo';
+import { LottieAiOrb } from './LottieAiOrb';
+import { SmartImage } from './SmartImage';
+import { ParticleButton } from './KokonutActions';
 
 interface LandingViewProps {
   onNavigate: (tab: ViewTab) => void;
@@ -68,10 +71,10 @@ export function LandingView({ onNavigate, onFreeDemo }: LandingViewProps) {
                 <span className="live-ping absolute inline-flex h-full w-full rounded-full bg-[#C7FF2E]" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[#C7FF2E]" />
               </span>
-              <span className="truncate">{t.heroBadge}</span>
+              <span className="truncate"><LottieAiOrb size={20} /> {t.heroBadge}</span>
             </div>
 
-            <h1 className="mt-5 text-[2rem] font-extrabold leading-[1.09] tracking-tight text-[#F7F7F1] sm:text-5xl lg:text-6xl">
+            <h1 data-split-title className="gpu-layer mt-5 text-[2rem] font-extrabold leading-[1.09] tracking-tight text-[#F7F7F1] sm:text-5xl lg:text-6xl">
               {t.heroTitleStart}{' '}
               <span className="text-aurora">{t.heroTitleHighlight}</span>
             </h1>
@@ -83,7 +86,7 @@ export function LandingView({ onNavigate, onFreeDemo }: LandingViewProps) {
             <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center">
               <button
                 onClick={onFreeDemo}
-                className="btn-liquid group inline-flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-extrabold text-[#0A0A0A] sm:w-auto sm:px-7"
+                data-anime-chip className="btn-liquid group inline-flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-extrabold text-[#0A0A0A] sm:w-auto sm:px-7"
               >
                 <Zap className="h-4 w-4" />
                 {t.ctaDemo}
@@ -193,7 +196,7 @@ export function LandingView({ onNavigate, onFreeDemo }: LandingViewProps) {
       </section>
 
       {/* FEATURES */}
-      <section className="relative border-y border-[#C9D0D6]/12 bg-[#F7F7F1]/[0.018] backdrop-blur-md">
+      <section className="cv-auto relative border-y border-[#C9D0D6]/12 bg-[#F7F7F1]/[0.018] backdrop-blur-md">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
           <div data-reveal className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-widest text-[#C7FF2E]">
@@ -259,7 +262,7 @@ export function LandingView({ onNavigate, onFreeDemo }: LandingViewProps) {
       </section>
 
       {/* PRICING */}
-      <section className="border-y border-[#C9D0D6]/12 bg-[#F7F7F1]/[0.015] backdrop-blur-md">
+      <section className="cv-auto border-y border-[#C9D0D6]/12 bg-[#F7F7F1]/[0.015] backdrop-blur-md">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
           <div data-reveal className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-bold uppercase tracking-widest text-[#C7FF2E]">
@@ -407,6 +410,15 @@ export function LandingView({ onNavigate, onFreeDemo }: LandingViewProps) {
             <span>•</span>
             <span>© {new Date().getFullYear()} Opareex</span>
           </div>
+        </div>
+        <div className="mx-auto max-w-2xl px-4 pb-8 pt-2">
+          <SmartImage
+            src="/opx-showcase.svg"
+            alt="Opareex 120fps Motion Engine Showcase"
+            width={640}
+            height={200}
+            className="mx-auto w-full rounded-2xl opacity-90 shadow-lg"
+          />
         </div>
       </footer>
     </div>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" fill="none">
+  <rect width="640" height="200" rx="24" fill="#0F1110"/>
+  <rect x="1" y="1" width="638" height="198" rx="23" stroke="#C7FF2E" stroke-opacity="0.35"/>
+  <circle cx="84" cy="100" r="38" fill="#C7FF2E" fill-opacity="0.14" stroke="#C7FF2E" stroke-width="2"/>
+  <path d="M84 74L89.5 92.5L108 98L89.5 103.5L84 122L78.5 103.5L60 98L78.5 92.5L84 74Z" fill="#C7FF2E"/>
+  <text x="148" y="88" fill="#F7F7F1" font-family="system-ui, sans-serif" font-size="24" font-weight="800">OPAREEX 120FPS ENGINE</text>
+  <text x="148" y="118" fill="#C9D0D6" font-family="monospace" font-size="13">LENIS · GSAP · ANIME.JS · MOTION · SPLITTYPE · LOTTIE</text>
+  <text x="148" y="142" fill="#C7FF2E" font-family="monospace" font-size="12">GPU TRANSLATE3D · CONTENT-VISIBILITY · LAZY ASYNC MEDIA</text>
+</svg>

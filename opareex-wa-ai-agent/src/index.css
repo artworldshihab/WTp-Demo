@@ -629,3 +629,26 @@
   0% { transform: translate3d(0, 100%, 0); opacity: 0.7; }
   100% { transform: translate3d(0, 0, 0); opacity: 1; }
 }
+
+
+/* === 120FPS HARDWARE OPTIMIZATIONS === */
+.gpu-layer {
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+
+* {
+  --ease-premium: cubic-bezier(0.16, 1, 0.3, 1);
+}
+.glass-card,
+.btn-liquid,
+.btn-glass-pro,
+.animate-view-enter {
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}

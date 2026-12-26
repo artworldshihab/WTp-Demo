@@ -30,7 +30,10 @@ import {
   resetSnapshot,
   saveSnapshot,
 } from './data/repository';
+import { AnimatePresence, motion } from 'motion/react';
 import { useRevealOnScroll, useScrollProgress } from './hooks/useSmoothMotion';
+import { useMotionStack } from './hooks/useMotionStack';
+import { CommandPalette } from './components/KokonutActions';
 import { useDeviceMode } from './hooks/useDeviceMode';
 import { Sidebar } from './components/Sidebar';
 import { CustomCursor } from './components/CustomCursor';
@@ -118,6 +121,7 @@ export function App() {
   const [state, setState] = useState<AppDataSnapshot>(() => loadSnapshot());
   const [activeTab, setActiveTab] = useState<ViewTab>('landing');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [activeReceipt, setActiveReceipt] = useState<ThermalReceiptData | null>(null);
   const [authUser, setAuthUser] = useState<AuthUser | null>(() => loadJSON(AUTH_USER_KEY, null));
@@ -129,6 +133,20 @@ export function App() {
   useDeviceMode();
   useScrollProgress(progressRef, activeTab);
   useRevealOnScroll(activeTab);
+  useMotionStack(activeTab);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen((v) => !v);
+      } else if (e.key === 'Escape') {
+        setCmdOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   useEffect(() => saveSnapshot(state), [state]);
   useEffect(() => {
@@ -625,7 +643,16 @@ export function App() {
         />
 
         <div className="min-w-0 flex-1">
-          <main key={activeTab} className="animate-view-enter pb-28 lg:pb-14">
+          <main className="pb-28 lg:pb-14">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeTab}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                className="gpu-layer"
+              >
             {activeTab === 'landing' && (
               <LandingView
                 onNavigate={navigate}
@@ -906,10 +933,18 @@ export function App() {
                 followUpsSent={state.followUpsSent}
               />
             )}
+              </motion.div>
+            </AnimatePresence>
           </main>
         </div>
       </div>
 
+      <CommandPalette
+        open={cmdOpen}
+        onClose={() => setCmdOpen(false)}
+        onNavigate={navigate}
+        onOpenPrinter={openSamplePrinter}
+      />
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
       {activeReceipt && (
         <ThermalPrinterModal
