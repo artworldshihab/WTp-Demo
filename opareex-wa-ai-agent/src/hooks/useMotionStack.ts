@@ -21,7 +21,7 @@ export function useMotionStack(activeTab: string) {
     if (reduced) return;
 
     const lenis = new Lenis({
-      duration: 1.05,
+      duration: 0.78,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       touchMultiplier: 1.15,
@@ -49,7 +49,7 @@ export function useMotionStack(activeTab: string) {
     const splitInstances: SplitType[] = [];
     const ctx = gsap.context(() => {
       // GSAP ScrollTrigger hardware-accelerated reveals
-      const cards = gsap.utils.toArray<HTMLElement>('[data-gsap-card], [data-reveal]');
+      const cards = gsap.utils.toArray<HTMLElement>('[data-gsap-card]');
       cards.forEach((el, idx) => {
         gsap.fromTo(
           el,

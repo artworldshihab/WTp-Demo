@@ -180,7 +180,7 @@ export function App() {
 
   const navigate = (tab: ViewTab) => {
     setActiveTab(tab);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   };
 
   const attentionCount = useMemo(

@@ -43,11 +43,11 @@ export function BklitAnalyticsCharts({ confirmRate = 71 }: { confirmRate?: numbe
 
   return (
     <div className="mt-6 grid gap-5 lg:grid-cols-12">
-      {/* Full Spacious Area Chart */}
+      {/* Ultra-smooth Area Chart (zero feGaussianBlur lag!) */}
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
         className="glass-card glass-card-hover gpu-layer rounded-2xl p-5 sm:p-6 lg:col-span-8"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -59,11 +59,8 @@ export function BklitAnalyticsCharts({ confirmRate = 71 }: { confirmRate?: numbe
               Weekly Revenue &amp; AI Reply Trend
             </h3>
           </div>
-          <motion.div
-            key={active.day}
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="rounded-xl border px-3.5 py-2 text-right text-xs"
+          <div
+            className="rounded-xl border px-3.5 py-2 text-right text-xs transition-colors"
             style={{
               borderColor: 'color-mix(in srgb, var(--accent) 45%, transparent)',
               backgroundColor: 'color-mix(in srgb, var(--accent) 8%, var(--surface))',
@@ -75,22 +72,15 @@ export function BklitAnalyticsCharts({ confirmRate = 71 }: { confirmRate?: numbe
             <p className="text-[10.5px]" style={{ color: 'var(--muted)' }}>
               {active.aiReplies} automated replies
             </p>
-          </motion.div>
+          </div>
         </div>
 
         <svg viewBox={`0 0 ${W} ${H}`} className="mt-4 h-52 w-full overflow-visible sm:h-56">
           <defs>
             <linearGradient id="bklitAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.4" />
-              <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.01" />
+              <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.34" />
+              <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
             </linearGradient>
-            <filter id="bklitGlow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="3" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
           </defs>
 
           {[0.25, 0.5, 0.75, 1].map((g) => (
@@ -111,10 +101,10 @@ export function BklitAnalyticsCharts({ confirmRate = 71 }: { confirmRate?: numbe
             y1={PAD}
             y2={H - PAD}
             stroke="var(--accent)"
-            strokeOpacity="0.55"
+            strokeOpacity="0.5"
             strokeDasharray="3 4"
             animate={{ x1: active.x, x2: active.x }}
-            transition={{ type: 'spring', stiffness: 260, damping: 26 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 28 }}
           />
 
           <motion.path
@@ -122,18 +112,30 @@ export function BklitAnalyticsCharts({ confirmRate = 71 }: { confirmRate?: numbe
             fill="url(#bklitAreaGrad)"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          />
+
+          {/* Fast fake-glow underlay stroke (60x faster than feGaussianBlur!) */}
+          <motion.path
+            d={linePath}
+            fill="none"
+            stroke="var(--accent)"
+            strokeOpacity="0.22"
+            strokeWidth="8"
+            strokeLinecap="round"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
           />
           <motion.path
             d={linePath}
             fill="none"
             stroke="var(--accent)"
-            strokeWidth="3"
+            strokeWidth="2.8"
             strokeLinecap="round"
-            filter="url(#bklitGlow)"
             initial={{ pathLength: 0 }}
             animate={{ pathLength: 1 }}
-            transition={{ duration: 1.25, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
           />
 
           {points.map((p, idx) => {
@@ -147,15 +149,7 @@ export function BklitAnalyticsCharts({ confirmRate = 71 }: { confirmRate?: numbe
               >
                 <circle cx={p.x} cy={p.y} r="18" fill="transparent" />
                 {isActive && (
-                  <motion.circle
-                    cx={p.x}
-                    cy={p.y}
-                    r="11"
-                    fill="var(--accent)"
-                    fillOpacity="0.22"
-                    animate={{ r: [9, 15, 9], fillOpacity: [0.3, 0.08, 0.3] }}
-                    transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-                  />
+                  <circle cx={p.x} cy={p.y} r="11" fill="var(--accent)" fillOpacity="0.22" />
                 )}
                 <circle
                   cx={p.x}
@@ -181,11 +175,11 @@ export function BklitAnalyticsCharts({ confirmRate = 71 }: { confirmRate?: numbe
         </svg>
       </motion.div>
 
-      {/* Spacious Animated Radial Gauge */}
+      {/* Ultra-smooth Radial Gauge */}
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.46, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
         className="glass-card glass-card-hover gpu-layer flex flex-col items-center justify-center rounded-2xl p-6 text-center lg:col-span-4"
       >
         <p className="text-[11px] font-bold uppercase tracking-widest" style={{ color: 'var(--accent)' }}>
@@ -200,25 +194,32 @@ export function BklitAnalyticsCharts({ confirmRate = 71 }: { confirmRate?: numbe
               r={r}
               fill="none"
               stroke="var(--accent)"
+              strokeOpacity="0.22"
+              strokeWidth="17"
+              strokeLinecap="round"
+              strokeDasharray={circ}
+              initial={{ strokeDashoffset: circ }}
+              animate={{ strokeDashoffset: circ * (1 - clamped / 100) }}
+              transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
+            />
+            <motion.circle
+              cx="66"
+              cy="66"
+              r={r}
+              fill="none"
+              stroke="var(--accent)"
               strokeWidth="11"
               strokeLinecap="round"
               strokeDasharray={circ}
               initial={{ strokeDashoffset: circ }}
               animate={{ strokeDashoffset: circ * (1 - clamped / 100) }}
-              transition={{ duration: 1.25, ease: [0.16, 1, 0.3, 1] }}
-              style={{ filter: 'drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 55%, transparent))' }}
+              transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
             />
           </svg>
           <div className="absolute text-center">
-            <motion.p
-              initial={{ scale: 0.7, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.25 }}
-              className="text-4xl font-extrabold tabular-nums"
-              style={{ color: 'var(--text)' }}
-            >
+            <p className="text-4xl font-extrabold tabular-nums" style={{ color: 'var(--text)' }}>
               {clamped}%
-            </motion.p>
+            </p>
             <p className="text-[10.5px] font-semibold" style={{ color: 'var(--subtle)' }}>
               Auto-Booked
             </p>

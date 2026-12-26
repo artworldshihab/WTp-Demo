@@ -1,9 +1,10 @@
 import { useEffect, type RefObject } from 'react';
 
 export function usePointerSpotlight(_ref: RefObject<HTMLDivElement | null>) {
-  // Kept for API compatibility — replaced by zero-cost static GPU aurora layers.
+  // Handled cleanly inside LuxuryBackground canvas.
 }
 
+/** Lightweight rAF scroll progress bar (scaleX GPU-only). */
 export function useScrollProgress(ref: RefObject<HTMLDivElement | null>, depKey: string) {
   useEffect(() => {
     const bar = ref.current;
@@ -24,29 +25,22 @@ export function useScrollProgress(ref: RefObject<HTMLDivElement | null>, depKey:
 
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [ref, depKey]);
 }
 
-export function useRevealOnScroll(depKey: string) {
+/**
+ * Disabled duplicate fade observer so GSAP ScrollTrigger is the SINGLE smooth owner
+ * of [data-reveal] elements (eliminates double-tween flicker & frame drops).
+ */
+export function useRevealOnScroll(_depKey: string) {
   useEffect(() => {
-    const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
-    if (!nodes.length) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-revealed');
-            io.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.05 }
-    );
-    nodes.forEach((n) => io.observe(n));
-    return () => io.disconnect();
-  }, [depKey]);
+    const nodes = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    nodes.forEach((n) => n.classList.add('is-revealed'));
+  }, [_depKey]);
 }

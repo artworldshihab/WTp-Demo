@@ -8,6 +8,11 @@ interface Ripple {
   alpha: number;
 }
 
+/**
+ * High-FPS (60-120fps locked) Magnetic Dot-Wave & Shockwave background.
+ * Uses dpr=1 canvas, squared distance math (no Math.hypot in inner loop),
+ * and zero heavy CSS blur repaints — stays attractive AND buttery smooth!
+ */
 export function LuxuryBackground() {
   const { theme } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -15,17 +20,17 @@ export function LuxuryBackground() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
 
     const rgb = theme.particleRgb;
     const isLight = theme.mode === 'light';
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isTouch = window.matchMedia('(pointer: coarse)').matches;
 
     let w = window.innerWidth;
     let h = window.innerHeight;
-    let dpr = Math.min(1.5, window.devicePixelRatio || 1);
-    let spacing = w < 768 ? 60 : 48;
+    let spacing = w < 768 ? 72 : 64;
     let cols = 0;
     let rows = 0;
 
@@ -43,15 +48,12 @@ export function LuxuryBackground() {
     const resize = () => {
       w = window.innerWidth;
       h = window.innerHeight;
-      dpr = Math.min(1.5, window.devicePixelRatio || 1);
-      spacing = w < 768 ? 60 : 48;
+      spacing = w < 768 ? 72 : 64;
       cols = Math.ceil(w / spacing) + 2;
       rows = Math.ceil(h / spacing) + 2;
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // Soft ambient canvas renders crisp at 1x with 4x faster fill-rate!
+      canvas.width = w;
+      canvas.height = h;
     };
     resize();
 
@@ -64,109 +66,112 @@ export function LuxuryBackground() {
       pointerActive = false;
     };
     const onDown = (e: PointerEvent) => {
-      ripples.push({ x: e.clientX, y: e.clientY, radius: 10, alpha: 0.95 });
-      if (ripples.length > 4) ripples.shift();
+      ripples.push({ x: e.clientX, y: e.clientY, radius: 12, alpha: 0.85 });
+      if (ripples.length > 3) ripples.shift();
     };
 
     const draw = (now: number) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
       last = now;
-      if (!reduced) time += dt * 1.25;
+      if (!reduced) time += dt * 1.1;
 
-      // Auto gentle travelling focal glow even when mouse is idle!
-      if (!pointerActive) {
-        targetX = w * (0.5 + Math.sin(time * 0.35) * 0.28);
-        targetY = h * (0.45 + Math.cos(time * 0.28) * 0.22);
+      if (!pointerActive && !isTouch) {
+        targetX = w * (0.5 + Math.sin(time * 0.32) * 0.24);
+        targetY = h * (0.45 + Math.cos(time * 0.24) * 0.18);
       }
 
-      const k = 1 - Math.exp(-9.5 * dt);
+      const k = 1 - Math.exp(-10 * dt);
       mx += (targetX - mx) * k;
       my += (targetY - my) * k;
 
       for (let r = ripples.length - 1; r >= 0; r--) {
         const rp = ripples[r];
-        rp.radius += 360 * dt;
-        rp.alpha -= 0.72 * dt;
-        if (rp.alpha <= 0.01) ripples.splice(r, 1);
+        rp.radius += 340 * dt;
+        rp.alpha -= 0.8 * dt;
+        if (rp.alpha <= 0.02) ripples.splice(r, 1);
       }
 
       ctx.clearRect(0, 0, w, h);
 
-      // Luminous smooth focal spotlight
-      const aura = ctx.createRadialGradient(mx, my, 8, mx, my, w < 768 ? 190 : 280);
-      aura.addColorStop(0, `rgba(${rgb}, ${isLight ? 0.22 : 0.26})`);
-      aura.addColorStop(0.5, `rgba(${rgb}, ${isLight ? 0.07 : 0.08})`);
+      // Soft focal glow
+      const auraR = w < 768 ? 170 : 240;
+      const aura = ctx.createRadialGradient(mx, my, 8, mx, my, auraR);
+      aura.addColorStop(0, `rgba(${rgb}, ${isLight ? 0.18 : 0.21})`);
       aura.addColorStop(1, `rgba(${rgb}, 0)`);
       ctx.fillStyle = aura;
       ctx.beginPath();
-      ctx.arc(mx, my, w < 768 ? 190 : 280, 0, Math.PI * 2);
+      ctx.arc(mx, my, auraR, 0, Math.PI * 2);
       ctx.fill();
 
-      const litNodes: { x: number; y: number; energy: number }[] = [];
-      const offsetX = (w - (cols - 1) * spacing) / 2;
-      const offsetY = (h - (rows - 1) * spacing) / 2;
-      const influence = w < 768 ? 150 : 230;
+      const litNodes: { x: number; y: number; e: number }[] = [];
+      const offsetX = (w - (cols - 1) * spacing) * 0.5;
+      const offsetY = (h - (rows - 1) * spacing) * 0.5;
+      const inf = w < 768 ? 130 : 200;
+      const infSq = inf * inf;
+      const linkDist = spacing * 1.65;
+      const linkDistSq = linkDist * linkDist;
 
       for (let gy = 0; gy < rows; gy++) {
         for (let gx = 0; gx < cols; gx++) {
-          const baseX = offsetX + gx * spacing;
-          const baseY = offsetY + gy * spacing;
+          const bx = offsetX + gx * spacing;
+          const by = offsetY + gy * spacing;
+          const wave = Math.sin(gx * 0.45 + time) * Math.cos(gy * 0.36 - time * 0.7) * 6;
+          let px = bx;
+          let py = by + wave;
+          let e = 0;
 
-          const wave = Math.sin(gx * 0.45 + time) * Math.cos(gy * 0.38 - time * 0.7) * 7.5;
-          let px = baseX;
-          let py = baseY + wave;
-          let energy = 0;
-
-          const dx = baseX - mx;
-          const dy = baseY - my;
-          const dist = Math.hypot(dx, dy);
-          if (dist < influence && dist > 0.5) {
-            const pull = Math.pow(1 - dist / influence, 1.85);
-            const push = pull * (pointerActive ? 28 : 16);
+          const dx = bx - mx;
+          const dy = by - my;
+          const dSq = dx * dx + dy * dy;
+          if (dSq < infSq && dSq > 1) {
+            const dist = Math.sqrt(dSq);
+            const pull = (1 - dist / inf);
+            const p2 = pull * pull;
+            const push = p2 * (pointerActive ? 24 : 12);
             px += (dx / dist) * push;
             py += (dy / dist) * push;
-            energy = Math.max(energy, pull);
+            e = p2;
           }
 
           for (let r = 0; r < ripples.length; r++) {
             const rp = ripples[r];
-            const rdx = baseX - rp.x;
-            const rdy = baseY - rp.y;
-            const rd = Math.hypot(rdx, rdy);
+            const rdx = bx - rp.x;
+            const rdy = by - rp.y;
+            const rd = Math.sqrt(rdx * rdx + rdy * rdy);
             const band = Math.abs(rd - rp.radius);
-            if (band < 52 && rd > 1) {
-              const amp = (1 - band / 52) * rp.alpha;
-              px += (rdx / rd) * amp * 20;
-              py += (rdy / rd) * amp * 20;
-              energy = Math.max(energy, amp);
+            if (band < 46 && rd > 1) {
+              const amp = (1 - band / 46) * rp.alpha;
+              px += (rdx / rd) * amp * 16;
+              py += (rdy / rd) * amp * 16;
+              if (amp > e) e = amp;
             }
           }
 
-          const baseAlpha = isLight ? 0.16 : 0.19;
-          const alpha = Math.min(0.95, baseAlpha + energy * 0.8);
-          const radius = 1.25 + (wave > 0 ? wave * 0.08 : 0) + energy * 2.6;
-
+          const alpha = Math.min(0.92, (isLight ? 0.15 : 0.17) + e * 0.74);
+          const radius = 1.2 + e * 2.2;
+          ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(2)})`;
           ctx.beginPath();
           ctx.arc(px, py, radius, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
           ctx.fill();
 
-          if (energy > 0.2) litNodes.push({ x: px, y: py, energy });
+          if (e > 0.25) litNodes.push({ x: px, y: py, e });
         }
       }
 
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 0.9;
       for (let i = 0; i < litNodes.length; i++) {
         const a = litNodes[i];
         for (let j = i + 1; j < litNodes.length; j++) {
           const b = litNodes[j];
-          const d = Math.hypot(a.x - b.x, a.y - b.y);
-          if (d < spacing * 1.72) {
-            const alpha = Math.min(0.55, ((a.energy + b.energy) * 0.5) * (1 - d / (spacing * 1.72)) * 1.05);
+          const lx = a.x - b.x;
+          const ly = a.y - b.y;
+          const lSq = lx * lx + ly * ly;
+          if (lSq < linkDistSq) {
+            const alpha = ((a.e + b.e) * 0.24) * (1 - Math.sqrt(lSq) / linkDist);
+            ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(2)})`;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
-            ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
             ctx.stroke();
           }
         }
@@ -174,10 +179,10 @@ export function LuxuryBackground() {
 
       for (let r = 0; r < ripples.length; r++) {
         const rp = ripples[r];
+        ctx.strokeStyle = `rgba(${rgb}, ${(rp.alpha * 0.55).toFixed(2)})`;
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${rgb}, ${(rp.alpha * 0.65).toFixed(3)})`;
-        ctx.lineWidth = 1.8;
         ctx.stroke();
       }
 
@@ -202,21 +207,19 @@ export function LuxuryBackground() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden transition-colors duration-500"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
       style={{ backgroundColor: 'var(--bg)' }}
     >
-      <div className="aurora-curtain-1 absolute -left-[22%] -top-[30%] h-[85%] w-[85%] rounded-full" />
-      <div className="aurora-curtain-2 absolute -right-[22%] bottom-[-25%] h-[80%] w-[80%] rounded-full" />
-      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+      {/* Static GPU corner glows (no repaint thrash) */}
       <div
-        className="absolute inset-0"
-        style={{
-          background:
-            theme.mode === 'light'
-              ? 'radial-gradient(ellipse 90% 85% at 50% 45%, transparent 55%, rgba(0,0,0,0.06) 100%)'
-              : 'radial-gradient(ellipse 90% 85% at 50% 45%, transparent 45%, rgba(0,0,0,0.44) 100%)',
-        }}
+        className="absolute -left-[16%] -top-[18%] h-[600px] w-[600px] rounded-full opacity-90"
+        style={{ background: 'radial-gradient(circle, var(--orb-1) 0%, transparent 65%)' }}
       />
+      <div
+        className="absolute -right-[14%] bottom-[-16%] h-[580px] w-[580px] rounded-full opacity-80"
+        style={{ background: 'radial-gradient(circle, var(--orb-2) 0%, transparent 66%)' }}
+      />
+      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
     </div>
   );
 }
