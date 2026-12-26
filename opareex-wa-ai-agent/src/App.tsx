@@ -56,13 +56,17 @@ import { formatBstNow, type ThermalReceiptData } from './utils/receiptCanvas';
 const AUTH_USER_KEY = 'opareex_auth_user_v1';
 const AUTH_ACCOUNTS_KEY = 'opareex_auth_accounts_v1';
 const TASKS_KEY = 'opareex_tasks_v1';
-const LEDGER_KEY = 'opareex_ledger_v1';
+const LEDGER_KEY = 'opareex_ledger_v2';
 
 const SEED_LEDGER: LedgerEntry[] = [
-  { id: 'lg-1', date: 'Today, 09:15 AM', type: 'Income', category: 'Bridal Advance', clientName: 'Nusrat Jahan', amount: 2500, method: 'bKash', reference: 'BK-9182' },
-  { id: 'lg-2', date: 'Today, 10:20 AM', type: 'Income', category: 'Order #1041 Advance', clientName: 'Anika Hossain', amount: 400, method: 'bKash', reference: 'BK-9204' },
-  { id: 'lg-3', date: 'Today, 11:05 AM', type: 'Income', category: 'QR Order #1042', clientName: 'Tahmidul Islam', amount: 840, method: 'Nagad', reference: 'NG-4410' },
-  { id: 'lg-4', date: 'Today, 12:00 PM', type: 'Expense', category: 'Studio Supplies', clientName: 'Dhanmondi Mart', amount: 950, method: 'Cash', reference: 'EXP-108', note: 'Hair mask refill' },
+  { id: 'lg-1', date: 'Today, 09:15 AM', type: 'Income', category: 'Bridal Advance (bk-1)', clientName: 'Nusrat Jahan', amount: 2500, method: 'bKash', reference: 'BK-9182' },
+  { id: 'lg-2', date: 'Yesterday, 09:42 PM', type: 'Income', category: 'Party Makeup Adv (bk-2)', clientName: 'Farhana Akter', amount: 1000, method: 'bKash', reference: 'BK-9140' },
+  { id: 'lg-3', date: 'Yesterday, 04:15 PM', type: 'Income', category: 'Facial Advance (bk-4)', clientName: 'Samia Rahman', amount: 700, method: 'Nagad', reference: 'NG-4382' },
+  { id: 'lg-4', date: '2 days ago', type: 'Income', category: 'Bridal Advance (bk-6)', clientName: 'Raisa Karim', amount: 2500, method: 'bKash', reference: 'BK-9015' },
+  { id: 'lg-5', date: 'Yesterday, 07:50 PM', type: 'Income', category: 'Hair Spa Advance (bk-7)', clientName: 'Sabrina Haque', amount: 500, method: 'bKash', reference: 'BK-9118' },
+  { id: 'lg-6', date: 'Today, 10:20 AM', type: 'Income', category: 'Order #1041 Advance', clientName: 'Anika Hossain', amount: 400, method: 'bKash', reference: 'BK-9204' },
+  { id: 'lg-7', date: 'Today, 11:05 AM', type: 'Income', category: 'QR Order #1042 Paid', clientName: 'Tahmidul Islam', amount: 840, method: 'Nagad', reference: 'NG-4410' },
+  { id: 'lg-8', date: 'Today, 12:00 PM', type: 'Expense', category: 'Studio Supplies', clientName: 'Dhanmondi Mart', amount: 950, method: 'Cash', reference: 'EXP-108', note: 'Hair mask refill' },
 ];
 
 const SEED_TASKS: WorkTask[] = [
@@ -282,6 +286,7 @@ export function App() {
   const handleReset = () => {
     setState(resetSnapshot());
     setTasks(SEED_TASKS);
+    try { window.localStorage.removeItem('opareex_ledger_v1'); } catch {}
     setLedger(SEED_LEDGER);
     toast('Demo reset', 'Restored fresh demo bookings, orders & tasks.', 'info');
   };
@@ -811,7 +816,7 @@ export function App() {
                     bookings: prev.bookings.map((b) => (b.id === id ? { ...b, advancePaid: true, status: b.status === 'Pending' ? 'Confirmed' : b.status } : b)),
                   }));
                   const bk = state.bookings.find((x) => x.id === id);
-                  if (bk) {
+                  if (bk && !bk.advancePaid) {
                     setLedger((prev) => [{ id: genId('lg'), date: nowLabel(), type: 'Income', category: 'Booking Advance', clientName: bk.customerName, amount: bk.advanceAmount, method: 'bKash', reference: `BK-${bk.id.slice(-4).toUpperCase()}` }, ...prev]);
                   }
                   toast('Advance paid & logged in Hisab');
@@ -841,8 +846,37 @@ export function App() {
                 orders={state.orders}
                 onCreateOrder={(inp) => createOrderInternal({ ...inp, source: 'Manual' })}
                 onUpdatePaidStatus={(id: string, paidStatus: PaidStatus) => {
+                  const ord = state.orders.find((o) => o.id === id);
+                  if (ord && ord.paidStatus !== paidStatus) {
+                    const prevPaid = ord.paidStatus === 'Paid' ? ord.totalAmount : ord.paidStatus === 'Advance Paid' ? ord.advanceAmount : 0;
+                    const nextPaid = paidStatus === 'Paid' ? ord.totalAmount : paidStatus === 'Advance Paid' ? ord.advanceAmount : 0;
+                    const delta = nextPaid - prevPaid;
+                    if (delta > 0) {
+                      setLedger((prev) => [{
+                        id: genId('lg'),
+                        date: nowLabel(),
+                        type: 'Income',
+                        category: `Order ${ord.orderNumber} (${paidStatus})`,
+                        clientName: ord.customerName,
+                        amount: delta,
+                        method: ord.paymentMethod,
+                        reference: `ORD-${ord.orderNumber.replace('#', '')}`,
+                      }, ...prev]);
+                    } else if (delta < 0) {
+                      setLedger((prev) => [{
+                        id: genId('lg'),
+                        date: nowLabel(),
+                        type: 'Refund',
+                        category: `Order ${ord.orderNumber} Adjustment`,
+                        clientName: ord.customerName,
+                        amount: Math.abs(delta),
+                        method: ord.paymentMethod,
+                        reference: `REF-${ord.orderNumber.replace('#', '')}`,
+                      }, ...prev]);
+                    }
+                  }
                   setState((prev) => ({ ...prev, orders: prev.orders.map((o) => (o.id === id ? { ...o, paidStatus } : o)) }));
-                  toast(`Order payment: ${paidStatus}`);
+                  toast(`Order payment: ${paidStatus}`, 'Synced to Cashbook / Hisab automatically.');
                 }}
                 onUpdateOrderStatus={(id: string, orderStatus: OrderStatus) => {
                   setState((prev) => ({ ...prev, orders: prev.orders.map((o) => (o.id === id ? { ...o, orderStatus } : o)) }));

@@ -110,6 +110,7 @@ export function ClientsHisabView({
 
     pastDues.forEach((d) => {
       const row = touch(d.customerName, d.phone, `${d.daysOverdue}d overdue`);
+      row.visits = Math.max(1, row.visits);
       row.totalBilled += d.amount;
       row.totalDue = Math.max(0, row.totalBilled - row.totalPaid);
     });
@@ -295,7 +296,7 @@ export function ClientsHisabView({
         </div>
         <div>
           <p className="text-[10.5px] font-semibold" style={{ color: 'var(--subtle)' }}>Due Remaining</p>
-          <p className="mt-1 text-xl font-extrabold tabular-nums text-rose-400">
+          <p className="mt-1 text-xl font-extrabold tabular-nums text-[var(--danger)]">
             {formatBDT(totals.due)}
           </p>
         </div>
@@ -304,6 +305,7 @@ export function ClientsHisabView({
           <p className="mt-1 text-xl font-extrabold tabular-nums" style={{ color: 'var(--text)' }}>
             {formatBDT(ledgerTotals.netCash)}
           </p>
+          <p className="text-[10px]" style={{ color: 'var(--subtle)' }}>In {formatBDT(ledgerTotals.income)} − Out {formatBDT(ledgerTotals.expense + ledgerTotals.refund)}</p>
         </div>
         <div className="flex flex-col justify-center">
           <span
@@ -311,7 +313,7 @@ export function ClientsHisabView({
             style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}
           >
             <CheckCircle2 className="h-3 w-3" />
-            {totals.diff === 0 ? '৳0 Missing' : `Diff ${formatBDT(totals.diff)}`}
+            {totals.diff === 0 ? 'Balanced · ৳0 Gap' : `Diff ${formatBDT(totals.diff)}`}
           </span>
           <p className="mt-1 text-[10px]" style={{ color: 'var(--subtle)' }}>
             {genTimeMs !== null ? `100K loaded in ${genTimeMs}ms` : `${totals.dueClients.toLocaleString()} with due`}
@@ -381,7 +383,7 @@ export function ClientsHisabView({
               </thead>
               <tbody className="divide-y" style={{ borderColor: 'var(--border)' }}>
                 {visibleRows.map((c) => (
-                  <tr key={c.id} className="transition hover:bg-white/[0.03]">
+                  <tr key={c.id} className="hisab-row-hover transition-colors">
                     <td className="px-4 py-3 font-bold" style={{ color: 'var(--text)' }}>
                       {c.name}
                       <span className="ml-2 text-[10px] font-normal" style={{ color: 'var(--subtle)' }}>{c.lastSeen}</span>
@@ -390,7 +392,7 @@ export function ClientsHisabView({
                     <td className="px-4 py-3 text-right tabular-nums" style={{ color: 'var(--muted)' }}>{c.visits}</td>
                     <td className="px-4 py-3 text-right font-semibold tabular-nums" style={{ color: 'var(--text)' }}>{formatBDT(c.totalBilled)}</td>
                     <td className="px-4 py-3 text-right font-bold tabular-nums" style={{ color: 'var(--accent)' }}>{formatBDT(c.totalPaid)}</td>
-                    <td className="px-4 py-3 text-right font-bold tabular-nums" style={{ color: c.totalDue > 0 ? '#fb7185' : 'var(--subtle)' }}>{formatBDT(c.totalDue)}</td>
+                    <td className="px-4 py-3 text-right font-bold tabular-nums" style={{ color: c.totalDue > 0 ? 'var(--danger)' : 'var(--subtle)' }}>{formatBDT(c.totalDue)}</td>
                     <td className="px-4 py-3 text-right">
                       <button
                         onClick={() => onPrintClient(c)}
@@ -464,7 +466,7 @@ export function ClientsHisabView({
             </div>
             <div className="glass-card rounded-xl p-3">
               <p style={{ color: 'var(--subtle)' }}>Out (Expense + Refund)</p>
-              <p className="mt-1 text-lg font-extrabold text-rose-400">{formatBDT(ledgerTotals.expense + ledgerTotals.refund)}</p>
+              <p className="mt-1 text-lg font-extrabold text-[var(--danger)]">{formatBDT(ledgerTotals.expense + ledgerTotals.refund)}</p>
             </div>
             <div className="glass-card rounded-xl p-3">
               <p style={{ color: 'var(--subtle)' }}>Net Cash in Hand</p>
@@ -499,7 +501,7 @@ export function ClientsHisabView({
                           style={
                             l.type === 'Income'
                               ? { backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }
-                              : { backgroundColor: 'rgba(244,63,94,0.18)', color: '#fb7185' }
+                              : { backgroundColor: 'rgba(244,63,94,0.18)', color: 'var(--danger)' }
                           }
                         >
                           {l.type}
@@ -511,11 +513,11 @@ export function ClientsHisabView({
                       </td>
                       <td className="px-4 py-3" style={{ color: 'var(--muted)' }}>{l.clientName}</td>
                       <td className="px-4 py-3 font-semibold" style={{ color: 'var(--muted)' }}>{l.method}</td>
-                      <td className="px-4 py-3 text-right font-extrabold tabular-nums" style={{ color: l.type === 'Income' ? 'var(--accent)' : '#fb7185' }}>
+                      <td className="px-4 py-3 text-right font-extrabold tabular-nums" style={{ color: l.type === 'Income' ? 'var(--accent)' : 'var(--danger)' }}>
                         {l.type === 'Income' ? '+' : '-'}{formatBDT(l.amount)}
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <button onClick={() => onDeleteLedger(l.id)} className="opacity-60 hover:text-rose-400 hover:opacity-100" style={{ color: 'var(--muted)' }}>
+                        <button onClick={() => onDeleteLedger(l.id)} className="opacity-60 hover:text-[var(--danger)] hover:opacity-100" style={{ color: 'var(--muted)' }}>
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </td>
