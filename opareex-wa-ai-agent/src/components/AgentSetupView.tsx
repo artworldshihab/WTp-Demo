@@ -385,7 +385,7 @@ export function AgentSetupView({
               </button>
             </div>
 
-            <div className="wa-wallpaper flex h-[400px] flex-col gap-2.5 overflow-y-auto p-3.5">
+            <div data-lenis-prevent className="wa-wallpaper flex h-[400px] flex-col gap-2.5 overflow-y-auto p-3.5">
               {testMessages.map((m) => (
                 <div
                   key={m.id}

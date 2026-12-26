@@ -174,7 +174,7 @@ export function LandingView({ onNavigate, onFreeDemo }: LandingViewProps) {
             <div className="animate-spin-slow pointer-events-none absolute left-1/2 top-1/2 hidden h-[400px] w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[#C7FF2E]/28 sm:block" />
             <div className="animate-spin-slower pointer-events-none absolute left-1/2 top-1/2 hidden h-[465px] w-[465px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#C9D0D6]/16 sm:block" />
 
-            <div className="animate-float-slow relative z-10 mx-auto w-full max-w-[360px] overflow-hidden rounded-[2rem] border border-[#C9D0D6]/28 bg-[#0A0A0A]/75 p-1.5 shadow-[0_32px_90px_-20px_rgba(0,0,0,0.92),0_0_55px_-18px_rgba(199,255,46,0.3)] backdrop-blur-xl">
+            <div className="animate-float-slow relative z-10 mx-auto w-full max-w-[360px] overflow-hidden rounded-[2rem] border border-[#C9D0D6]/28 bg-[#0A0A0A] p-1.5 shadow-[0_32px_90px_-20px_rgba(0,0,0,0.92),0_0_55px_-18px_rgba(199,255,46,0.3)] ">
               <div className="relative overflow-hidden rounded-[1.65rem] border border-[#C9D0D6]/15 bg-[#0A0A0A]/92">
                 <div className="animate-scanline pointer-events-none absolute inset-x-0 top-0 z-20 h-20 bg-gradient-to-b from-transparent via-[#C7FF2E]/14 to-transparent" />
 
@@ -495,7 +495,7 @@ export function LandingView({ onNavigate, onFreeDemo }: LandingViewProps) {
       </section>
 
       {/* FOOTER */}
-      <footer className="border-t backdrop-blur-xl" style={{ borderColor: 'var(--border)', backgroundColor: 'color-mix(in srgb, var(--bg) 72%, transparent)' }}>
+      <footer className="border-t " style={{ borderColor: 'var(--border)', backgroundColor: 'color-mix(in srgb, var(--bg) 72%, transparent)' }}>
         <div className="mx-auto max-w-2xl px-4 pt-8">
           <SmartImage
             src="/opx-showcase.svg"

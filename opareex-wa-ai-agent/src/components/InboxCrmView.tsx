@@ -102,7 +102,7 @@ export function InboxCrmView({
             ))}
           </div>
 
-          <div className="mt-3 space-y-2 overflow-y-auto lg:max-h-[580px]">
+          <div data-lenis-prevent className="mt-3 space-y-2 overflow-y-auto lg:max-h-[580px]">
             {filtered.map((c) => {
               const selected = c.id === active.id;
               return (
@@ -186,7 +186,7 @@ export function InboxCrmView({
             </div>
           )}
 
-          <div className="wa-wallpaper flex max-h-[420px] min-h-[340px] flex-1 flex-col gap-3 overflow-y-auto p-4">
+          <div data-lenis-prevent className="wa-wallpaper flex max-h-[420px] min-h-[340px] flex-1 flex-col gap-3 overflow-y-auto p-4">
             {active.messages.map((m) => {
               const isCustomer = m.sender === 'customer';
               return (
